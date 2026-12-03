@@ -1,14 +1,14 @@
 /**
- * Dorso Oscuro - Compartir Pantalla con LiveKit (Foundry VTT v12 / v13 / v14)
+ * El Taller de Meix - Compartir Pantalla con LiveKit (Foundry VTT v12 / v13 / v14)
  *
- * Se integra directamente con `avclient-livekit` (game.webrtc.client._liveKitClient)
- * para permitir al Master compartir su pantalla, ventana o pestaña en 1080p sin
+ * Se integra directamente con `tallerdemeix-livekit` (game.webrtc.client._liveKitClient)
+ * para permitir al Máster compartir su pantalla, ventana o pestaña en 1080p sin
  * apagar ni sobrescribir su webcam, mostrando la transmisión a los jugadores como:
  *  - Ventana Flotante Grande (arrastrable, redimensionable, con Pan & Zoom)
  *  - Modo Escena de Foundry (sobre el lienzo #board, debajo de fichas, chat y cámaras)
  */
 
-const MODULE_ID = "compartir-pantalla-livekit";
+const MODULE_ID = "tallerdemeix-compartir-pantalla";
 const SOCKET_NAME = `module.${MODULE_ID}`;
 
 const state = {
@@ -1026,9 +1026,10 @@ Hooks.once("ready", () => {
 });
 
 // API global para macros o consola
-window.DorsoScreenShare = {
+window.TallerDeMeixScreenShare = {
     start: (mode = "floating", audio = false) => startScreenShare(mode, audio),
     stop: () => stopScreenShare(),
     openDialog: () => openStartScreenShareModal(),
     setModeForAll: (mode) => setDefaultViewerMode(mode, true)
 };
+window.DorsoScreenShare = window.TallerDeMeixScreenShare;
