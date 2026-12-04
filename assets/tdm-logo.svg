@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <!-- Engranaje exterior (12 dientes) gris acero con borde ámbar/cobre -->
+  <path fill="#3a3d42" stroke="#c88a55" stroke-width="5" stroke-linejoin="round"
+    d="M116 14h24l5 22a92 92 0 0 1 19 6l15-17 20 12-6 22a92 92 0 0 1 14 14l22-6 12 20-17 15a92 92 0 0 1 6 19l22 5v24l-22 5a92 92 0 0 1-6 19l17 15-12 20-22-6a92 92 0 0 1-14 14l6 22-20 12-15-17a92 92 0 0 1-19 6l-5 22h-24l-5-22a92 92 0 0 1-19-6l-15 17-20-12 6-22a92 92 0 0 1-14-14l-22 6-12-20 17-15a92 92 0 0 1-6-19l-22-5v-24l22-5a92 92 0 0 1 6-19l-17-15 12-20 22 6a92 92 0 0 1 14-14l-6-22 20-12 15 17a92 92 0 0 1 19-6z"/>
+  <!-- Aro interior del engranaje -->
+  <circle cx="128" cy="128" r="82" fill="#18131a" stroke="#1f1b20" stroke-width="6"/>
+  <circle cx="128" cy="128" r="86" stroke="#18131a" stroke-width="4" opacity="0.7"/>
+
+  <!-- Dado d20 carmesí/granate oscuro con aristas cobre -->
+  <polygon points="128,48 197,88 197,168 128,208 59,168 59,88" fill="#6e1619" stroke="#d18b52" stroke-width="4.5" stroke-linejoin="round"/>
+  <!-- Caras sombreadas del d20 -->
+  <polygon points="128,48 197,88 164,128 128,108" fill="#821d21"/>
+  <polygon points="128,48 59,88 92,128 128,108" fill="#771a1d"/>
+  <polygon points="197,88 197,168 164,128" fill="#591114"/>
+  <polygon points="59,88 59,168 92,128" fill="#591114"/>
+  <!-- Aristas interiores del d20 -->
+  <path stroke="#d18b52" stroke-width="3.2" stroke-linejoin="round"
+    d="M128 48v60M128 48l36 80M128 48L92 128M197 88l-33 40M59 88l33 40M197 168l-33-40M59 168l33-40M164 128l-36 80M92 128l36 80M92 128h72"/>
+
+  <!-- Martillo de forja central -->
+  <!-- Mango -->
+  <path d="M114 140h28l6 68a6 6 0 0 1-6 6h-28a6 6 0 0 1-6-6z" fill="#32353a" stroke="#141115" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M117 142l-4 66h6l4-66z" fill="#d18b52" opacity="0.85"/>
+  <path d="M139 142l4 66h-6l-4-66z" fill="#d18b52" opacity="0.65"/>
+  <!-- Cuello del martillo -->
+  <rect x="112" y="130" width="32" height="14" rx="4" fill="#464950" stroke="#141115" stroke-width="5"/>
+  <!-- Cabeza del martillo -->
+  <path d="M84 82h14l8 8h44l8-8h14c5 0 9 4 9 9v34c0 5-4 9-9 9h-14l-8-8h-44l-8 8H84c-5 0-9-4-9-9V91c0-5 4-9 9-9z"
+    fill="#3e4147" stroke="#141115" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Detalles cobrizos laterales de la cabeza -->
+  <rect x="81" y="88" width="9" height="40" rx="2" fill="#c88a55"/>
+  <rect x="166" y="88" width="9" height="40" rx="2" fill="#a86d3d"/>
+  <!-- Tope superior del martillo -->
+  <rect x="113" y="72" width="30" height="12" rx="4" fill="#464950" stroke="#141115" stroke-width="5"/>
+  <rect x="118" y="76" width="20" height="3" rx="1.5" fill="#d18b52"/>
+  <!-- Rombo central ámbar -->
+  <polygon points="128,95 141,108 128,121 115,108" fill="#d98a47" stroke="#141115" stroke-width="4.5" stroke-linejoin="round"/>
+  <polygon points="128,99 136,108 128,116 120,108" fill="#f0ab67" opacity="0.55"/>
+</svg>

@@ -11,6 +11,37 @@
 const MODULE_ID = "tallerdemeix-compartir-pantalla";
 const SOCKET_NAME = `module.${MODULE_ID}`;
 
+let _langOverrideDict = null;
+
+async function loadLangOverride(lang) {
+    if (lang !== "en" && lang !== "es") {
+        _langOverrideDict = null;
+        return;
+    }
+    try {
+        const res = await fetch(`modules/${MODULE_ID}/lang/${lang}.json`);
+        if (res.ok) _langOverrideDict = await res.json();
+    } catch {
+        _langOverrideDict = null;
+    }
+}
+
+function t(key, data = null) {
+    let str = _langOverrideDict?.[key];
+    if (typeof str === "string") {
+        if (data) {
+            for (const [k, v] of Object.entries(data)) {
+                str = str.replaceAll(`{${k}}`, String(v ?? ""));
+            }
+        }
+        return str;
+    }
+    if (globalThis.game?.i18n) {
+        return data ? game.i18n.format(key, data) : game.i18n.localize(key);
+    }
+    return key;
+}
+
 const state = {
     isSharingLocal: false,
     sharerUserId: null,
@@ -167,7 +198,7 @@ function attachRoomListeners(room) {
             resetZoomAndPan();
             renderScreenShareViewer();
             attachTracksToDOM();
-            ui.notifications?.info(`${state.sharerName} está compartiendo su pantalla.`);
+            ui.notifications?.info(t("TDM_SCREEN.NotifySharingStarted", { name: state.sharerName }));
         } else if (publication?.source === "screen_share_audio") {
             state.audioTrack = track;
             renderScreenShareViewer();
@@ -279,7 +310,7 @@ function checkExistingRemoteScreenShares(room) {
 async function startScreenShare(chosenMode = "floating", includeAudio = false) {
     const room = getLiveKitRoom();
     if (!room || room.state !== "connected") {
-        ui.notifications?.warn("No estás conectado a la sala de LiveKit. Conéctate primero al audio/vídeo.");
+        ui.notifications?.warn(t("TDM_SCREEN.NotifyNotConnected"));
         return;
     }
 
@@ -337,7 +368,7 @@ async function startScreenShare(chosenMode = "floating", includeAudio = false) {
                     sharerName: game.user?.name || "Master"
                 });
             }
-            ui.notifications?.info("Compartiendo pantalla en alta definición (1080p) a través de LiveKit.");
+            ui.notifications?.info(t("TDM_SCREEN.NotifyHDStarted"));
         }
     } catch (err) {
         // Si el usuario cancela la ventana del navegador (NotAllowedError), no alarmar
@@ -346,7 +377,7 @@ async function startScreenShare(chosenMode = "floating", includeAudio = false) {
             return;
         }
         console.error(`${MODULE_ID} | Error al iniciar compartición de pantalla:`, err);
-        ui.notifications?.error(`No se pudo compartir la pantalla: ${err?.message || err}`);
+        ui.notifications?.error(t("TDM_SCREEN.NotifyShareError", { msg: err?.message || err }));
     }
 }
 
@@ -392,45 +423,38 @@ function openStartScreenShareModal() {
         <div class="do-lk-start-modal">
             <h3>
                 <i class="fa-solid fa-desktop"></i>
-                Compartir Pantalla con los Jugadores (LiveKit)
+                ${t("TDM_SCREEN.ModalTitle")}
             </h3>
-            <p class="do-lk-desc">
-                Elige cómo quieres que se abra en los jugadores. <br/>
-                <strong style="color:#38bdf8;">Consejo anti-espejo:</strong> En el selector del navegador elige la <strong>Pestaña</strong> de Foundry (o la <strong>Ventana</strong> concreta) en lugar de "Toda la pantalla" si tienes otra ventana de jugador abierta en el mismo monitor.
-            </p>
+            <p class="do-lk-desc">${t("TDM_SCREEN.ModalDesc")}</p>
             <div class="do-lk-mode-cards">
                 <div class="do-lk-mode-card ${selectedMode === "floating" ? "selected" : ""}" data-mode="floating">
                     <div class="card-title">
                         <i class="fa-solid fa-window-restore"></i>
-                        Ventana Flotante Grande
+                        ${t("TDM_SCREEN.CardFloatingTitle")}
                     </div>
-                    <div class="card-sub">
-                        Se abre centrada (74% de pantalla) por encima de todo. Los jugadores pueden moverla, redimensionarla o minimizarla.
-                    </div>
+                    <div class="card-sub">${t("TDM_SCREEN.CardFloatingSub")}</div>
                 </div>
                 <div class="do-lk-mode-card ${selectedMode === "scene" ? "selected" : ""}" data-mode="scene">
                     <div class="card-title">
                         <i class="fa-solid fa-map"></i>
-                        Como Escena de Foundry
+                        ${t("TDM_SCREEN.CardSceneTitle")}
                     </div>
-                    <div class="card-sub">
-                        Ocupa el lienzo del mapa dejando las cámaras, el chat y las fichas que abran los jugadores flotando por encima.
-                    </div>
+                    <div class="card-sub">${t("TDM_SCREEN.CardSceneSub")}</div>
                 </div>
             </div>
             <div class="do-lk-start-options">
                 <label>
                     <input type="checkbox" id="do-lk-include-audio" />
-                    <span>Compartir también el audio de la pestaña / ventana (desactivado por defecto)</span>
+                    <span>${t("TDM_SCREEN.IncludeAudio")}</span>
                 </label>
                 <span style="color:#38bdf8; font-size:11px; font-family:monospace;">1080p · 30 FPS</span>
             </div>
             <div class="do-lk-start-actions">
                 <button type="button" class="do-lk-btn" id="do-lk-cancel-btn">
-                    <i class="fa-solid fa-xmark"></i> Cancelar
+                    <i class="fa-solid fa-xmark"></i> ${t("TDM_SCREEN.Cancel")}
                 </button>
                 <button type="button" class="do-lk-btn do-lk-btn-primary" id="do-lk-confirm-btn">
-                    <i class="fa-solid fa-tower-broadcast"></i> Elegir Pestaña / Ventana y Transmitir
+                    <i class="fa-solid fa-tower-broadcast"></i> ${t("TDM_SCREEN.Confirm")}
                 </button>
             </div>
         </div>
@@ -543,24 +567,24 @@ function renderScreenShareViewer() {
         viewer.innerHTML = `
             <div class="do-lk-topbar">
                 <div class="do-lk-topbar-left">
-                    <span class="do-lk-live-dot" title="Transmitiendo pantalla por LiveKit"></span>
+                    <span class="do-lk-live-dot" title="${t("TDM_SCREEN.PillLiveTitle")}"></span>
                     <span class="do-lk-badge">
                         <i class="fa-solid fa-tower-broadcast"></i>
-                        TRANSMITIENDO PANTALLA
+                        ${t("TDM_SCREEN.PillLiveBadge")}
                     </span>
                 </div>
                 <div class="do-lk-topbar-actions">
-                    <div class="do-lk-group" title="Elige cómo lo ven los jugadores en sus pantallas">
-                        <span style="color:#94a3b8; font-size:11px; padding:0 4px;">Vista Jugadores:</span>
-                        <button type="button" class="do-lk-btn ${state.viewerMode === "floating" ? "active" : ""}" data-action="gm-set-floating" title="Abrir como Ventana Flotante Grande en los jugadores">
-                            <i class="fa-solid fa-window-restore"></i> Ventana Flotante
+                    <div class="do-lk-group" title="${t("TDM_SCREEN.PillViewGroupTitle")}">
+                        <span style="color:#94a3b8; font-size:11px; padding:0 4px;">${t("TDM_SCREEN.PillViewLabel")}</span>
+                        <button type="button" class="do-lk-btn ${state.viewerMode === "floating" ? "active" : ""}" data-action="gm-set-floating" title="${t("TDM_SCREEN.BtnFloatingTitle")}">
+                            <i class="fa-solid fa-window-restore"></i> ${t("TDM_SCREEN.BtnFloating")}
                         </button>
-                        <button type="button" class="do-lk-btn ${state.viewerMode === "scene" ? "active" : ""}" data-action="gm-set-scene" title="Colocar como Escena de fondo sobre el lienzo en los jugadores">
-                            <i class="fa-solid fa-map"></i> Como Escena
+                        <button type="button" class="do-lk-btn ${state.viewerMode === "scene" ? "active" : ""}" data-action="gm-set-scene" title="${t("TDM_SCREEN.BtnSceneTitle")}">
+                            <i class="fa-solid fa-map"></i> ${t("TDM_SCREEN.BtnScene")}
                         </button>
                     </div>
-                    <button type="button" class="do-lk-btn do-lk-btn-danger" data-action="stop-share" title="Detener la compartición de pantalla">
-                        <i class="fa-solid fa-stop"></i> Dejar de compartir
+                    <button type="button" class="do-lk-btn do-lk-btn-danger" data-action="stop-share" title="${t("TDM_SCREEN.BtnStopTitle")}">
+                        <i class="fa-solid fa-stop"></i> ${t("TDM_SCREEN.BtnStop")}
                     </button>
                 </div>
             </div>
@@ -604,49 +628,49 @@ function renderScreenShareViewer() {
     viewer.innerHTML = `
         <div class="do-lk-topbar" id="do-lk-topbar-drag">
             <div class="do-lk-topbar-left">
-                <span class="do-lk-live-dot" title="Transmisión LiveKit en directo"></span>
+                <span class="do-lk-live-dot" title="${t("TDM_SCREEN.ViewerLiveTitle")}"></span>
                 <span class="do-lk-badge">
                     <i class="fa-solid fa-desktop"></i>
-                    PANTALLA DE ${state.sharerName.toUpperCase()}
+                    ${t("TDM_SCREEN.ViewerHeader", { name: state.sharerName.toUpperCase() })}
                 </span>
             </div>
 
             <div class="do-lk-topbar-actions">
                 ${!state.isMinimized ? `
-                    <div class="do-lk-group" title="Zoom con la rueda del ratón sobre el vídeo">
-                        <button type="button" class="do-lk-btn" data-action="zoom-out" title="Alejar">
+                    <div class="do-lk-group" title="${t("TDM_SCREEN.ZoomGroupTitle")}">
+                        <button type="button" class="do-lk-btn" data-action="zoom-out" title="${t("TDM_SCREEN.ZoomOut")}">
                             <i class="fa-solid fa-magnifying-glass-minus"></i>
                         </button>
-                        <span class="do-lk-zoom-label" data-action="zoom-reset" title="Clic para restablecer al 100%">
+                        <span class="do-lk-zoom-label" data-action="zoom-reset" title="${t("TDM_SCREEN.ZoomReset")}">
                             ${Math.round(state.zoom * 100)}%
                         </span>
-                        <button type="button" class="do-lk-btn" data-action="zoom-in" title="Acercar">
+                        <button type="button" class="do-lk-btn" data-action="zoom-in" title="${t("TDM_SCREEN.ZoomIn")}">
                             <i class="fa-solid fa-magnifying-glass-plus"></i>
                         </button>
                     </div>
                 ` : ""}
 
-                <div class="do-lk-group" title="Cambia tu modo de visualización">
-                    <button type="button" class="do-lk-btn ${!state.isMinimized && state.viewerMode === "floating" ? "active" : ""}" data-action="mode-floating" title="Modo Ventana Flotante Grande (arrastrable y redimensionable)">
-                        <i class="fa-solid fa-window-restore"></i> Flotante
+                <div class="do-lk-group" title="${t("TDM_SCREEN.ViewerModeGroupTitle")}">
+                    <button type="button" class="do-lk-btn ${!state.isMinimized && state.viewerMode === "floating" ? "active" : ""}" data-action="mode-floating" title="${t("TDM_SCREEN.ViewerModeFloatingTitle")}">
+                        <i class="fa-solid fa-window-restore"></i> ${t("TDM_SCREEN.BtnFloatingShort")}
                     </button>
-                    <button type="button" class="do-lk-btn ${!state.isMinimized && state.viewerMode === "scene" ? "active" : ""}" data-action="mode-scene" title="Modo Escena de Foundry (en el fondo del lienzo, debajo de fichas y chat)">
-                        <i class="fa-solid fa-map"></i> Como Escena
+                    <button type="button" class="do-lk-btn ${!state.isMinimized && state.viewerMode === "scene" ? "active" : ""}" data-action="mode-scene" title="${t("TDM_SCREEN.ViewerModeSceneTitle")}">
+                        <i class="fa-solid fa-map"></i> ${t("TDM_SCREEN.BtnScene")}
                     </button>
-                    <button type="button" class="do-lk-btn ${!state.isMinimized && state.viewerMode === "fullscreen" ? "active" : ""}" data-action="mode-fullscreen" title="Pantalla Completa">
+                    <button type="button" class="do-lk-btn ${!state.isMinimized && state.viewerMode === "fullscreen" ? "active" : ""}" data-action="mode-fullscreen" title="${t("TDM_SCREEN.ViewerModeFullscreenTitle")}">
                         <i class="fa-solid fa-expand"></i>
                     </button>
                 </div>
 
                 ${hasAudio ? `
-                    <button type="button" class="do-lk-btn ${state.audioMutedLocal ? "" : "active"}" data-action="toggle-audio" title="Silenciar / Activar audio de la pantalla compartida">
+                    <button type="button" class="do-lk-btn ${state.audioMutedLocal ? "" : "active"}" data-action="toggle-audio" title="${t("TDM_SCREEN.ToggleAudioTitle")}">
                         <i class="fa-solid ${state.audioMutedLocal ? "fa-volume-xmark" : "fa-volume-high"}"></i>
                     </button>
                 ` : ""}
 
-                <button type="button" class="do-lk-btn" data-action="toggle-minimize" title="${state.isMinimized ? "Desplegar vídeo" : "Minimizar a píldora superior"}">
+                <button type="button" class="do-lk-btn" data-action="toggle-minimize" title="${state.isMinimized ? t("TDM_SCREEN.ExpandTitle") : t("TDM_SCREEN.MinimizeTitle")}">
                     <i class="fa-solid ${state.isMinimized ? "fa-eye" : "fa-window-minimize"}"></i>
-                    ${state.isMinimized ? "Mostrar Pantalla" : "Minimizar"}
+                    ${state.isMinimized ? t("TDM_SCREEN.ShowScreen") : t("TDM_SCREEN.Minimize")}
                 </button>
             </div>
         </div>
@@ -655,11 +679,11 @@ function renderScreenShareViewer() {
             <video class="do-lk-video-Element" autoplay playsinline muted></video>
             <audio class="do-lk-audio-element" autoplay></audio>
             <div class="do-lk-stage-hint">
-                <i class="fa-solid fa-mouse"></i> Rueda: Zoom · Arrastrar: Mover · Doble clic: 100%
+                <i class="fa-solid fa-mouse"></i> ${t("TDM_SCREEN.StageHint")}
             </div>
         </div>
 
-        <div class="do-lk-resize-handle" id="do-lk-resize-grip" title="Arrastra para redimensionar la ventana"></div>
+        <div class="do-lk-resize-handle" id="do-lk-resize-grip" title="${t("TDM_SCREEN.ResizeTitle")}"></div>
     `;
 
     bindViewerEvents(viewer);
@@ -686,12 +710,12 @@ function bindViewerEvents(viewer) {
             } else if (action === "gm-set-floating") {
                 state.viewerMode = "floating";
                 await setDefaultViewerMode("floating", true);
-                ui.notifications?.info("Vista de jugadores cambiada a Ventana Flotante.");
+                ui.notifications?.info(t("TDM_SCREEN.NotifyModeFloating"));
                 renderScreenShareViewer();
             } else if (action === "gm-set-scene") {
                 state.viewerMode = "scene";
                 await setDefaultViewerMode("scene", true);
-                ui.notifications?.info("Vista de jugadores cambiada a Modo Escena.");
+                ui.notifications?.info(t("TDM_SCREEN.NotifyModeScene"));
                 renderScreenShareViewer();
             } else if (action === "mode-floating") {
                 state.isMinimized = false;
@@ -831,8 +855,8 @@ function updateCameraButtonState() {
     btns.forEach((btn) => {
         btn.classList.toggle("is-sharing", state.isSharingLocal);
         btn.dataset.tooltip = state.isSharingLocal
-            ? "Dejar de compartir pantalla (LiveKit)"
-            : "Compartir pantalla con jugadores (LiveKit)";
+            ? t("TDM_SCREEN.CamBtnStop")
+            : t("TDM_SCREEN.CamBtnStart");
         btn.title = btn.dataset.tooltip;
     });
 }
@@ -855,8 +879,8 @@ function injectCameraShareButton(html) {
         state.isSharingLocal ? "is-sharing" : ""
     }`;
     shareBtn.dataset.tooltip = state.isSharingLocal
-        ? "Dejar de compartir pantalla (LiveKit)"
-        : "Compartir pantalla con jugadores (LiveKit)";
+        ? t("TDM_SCREEN.CamBtnStop")
+        : t("TDM_SCREEN.CamBtnStart");
     shareBtn.title = shareBtn.dataset.tooltip;
     shareBtn.ariaLabel = shareBtn.dataset.tooltip;
 
@@ -888,18 +912,35 @@ function injectCameraShareButton(html) {
 Hooks.once("init", () => {
     console.log(`${MODULE_ID} | Inicializando Compartir Pantalla con LiveKit...`);
 
+    game.settings.register(MODULE_ID, "language", {
+        name: "TDM_SCREEN.SettingLanguageName",
+        hint: "TDM_SCREEN.SettingLanguageHint",
+        scope: "client",
+        config: true,
+        type: String,
+        choices: {
+            auto: "TDM_SCREEN.SettingLanguageAuto",
+            en: "English",
+            es: "Español"
+        },
+        default: "auto",
+        onChange: (val) => loadLangOverride(val)
+    });
+
     game.settings.register(MODULE_ID, "defaultViewerMode", {
-        name: "Modo de visualización por defecto para los jugadores",
-        hint: "Elige si al compartir pantalla se abre en los jugadores como Ventana Flotante Grande o como Escena de Foundry sobre el lienzo.",
+        name: "TDM_SCREEN.SettingDefaultModeName",
+        hint: "TDM_SCREEN.SettingDefaultModeHint",
         scope: "world",
         config: true,
         type: String,
         choices: {
-            floating: "Ventana Flotante Grande (Recomendado)",
-            scene: "Como Escena de Foundry (Sobre el lienzo #board)"
+            floating: "TDM_SCREEN.SettingDefaultModeFloating",
+            scene: "TDM_SCREEN.SettingDefaultModeScene"
         },
         default: "floating"
     });
+
+    loadLangOverride(game.settings.get(MODULE_ID, "language"));
 
     // 1. Protección anti-bloqueo al 98%: posponer la conexión inicial de WebRTC/LiveKit hasta que el Canvas termine de cargar (100%)
     const AVMasterCls = foundry?.av?.AVMaster || window.AVMaster;
@@ -979,7 +1020,7 @@ Hooks.on("getSceneControlButtons", (controls) => {
 
     const tool = {
         name: "livekit-screenshare-tool",
-        title: "Compartir Pantalla (LiveKit)",
+        title: t("TDM_SCREEN.ToolTitle"),
         icon: "fa-solid fa-desktop",
         button: true,
         onClick: () => {

@@ -2,7 +2,7 @@
   "id": "tallerdemeix-compartir-pantalla",
   "title": "El Taller de Meix - Compartir Pantalla",
   "description": "Permite al Máster compartir su pantalla, ventana o pestaña en alta definición (1080p) a través de LiveKit sin perder su webcam, mostrándola a los jugadores como Ventana Flotante Grande o como Escena sobre el lienzo de Foundry VTT (con zoom y desplazamiento).",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "compatibility": {
     "minimum": "12",
     "verified": "14.369",
@@ -27,6 +27,18 @@
   ],
   "styles": [
     "styles/screen-share.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
+      "lang": "es",
+      "name": "Español",
+      "path": "lang/es.json"
+    }
   ],
   "socket": true,
   "url": "https://tallerdemeix.com",

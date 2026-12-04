@@ -39,31 +39,32 @@
 }
 
 .do-lk-start-modal {
-    width: 480px;
+    width: 490px;
     max-width: 94vw;
-    background: linear-gradient(180deg, #0b1120 0%, #070b14 100%);
-    border: 1px solid #38bdf8;
+    background: linear-gradient(180deg, #1c1625 0%, #130f1a 100%);
+    border: 1px solid rgba(217, 138, 71, 0.55);
+    border-top: 3px solid #d98a47;
     border-radius: 12px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 25px rgba(56, 189, 248, 0.2);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
     padding: 18px 20px;
-    color: #e2e8f0;
+    color: #efe6d8;
 }
 
 .do-lk-start-modal h3 {
-    margin: 0 0 8px 0;
-    font-size: 17px;
-    color: #38bdf8;
+    margin: 0 0 10px 0;
+    font-size: 15.5px;
+    color: #f0ab67;
     display: flex;
     align-items: center;
-    gap: 8px;
-    border-bottom: 1px solid #1e293b;
+    gap: 9px;
+    border-bottom: 1px solid rgba(217, 138, 71, 0.28);
     padding-bottom: 10px;
 }
 
 .do-lk-start-modal p.do-lk-desc {
     margin: 0 0 14px 0;
     font-size: 13px;
-    color: #94a3b8;
+    color: #a69b90;
     line-height: 1.45;
 }
 
@@ -75,46 +76,46 @@
 }
 
 .do-lk-mode-card {
-    background: #0f172a;
-    border: 2px solid #1e293b;
+    background: #15111c;
+    border: 1px solid rgba(217, 138, 71, 0.28);
     border-radius: 9px;
     padding: 12px 10px;
     cursor: pointer;
     text-align: left;
     transition: all 0.15s ease;
-    color: #cbd5e1;
+    color: #efe6d8;
     display: flex;
     flex-direction: column;
     gap: 5px;
 }
 
 .do-lk-mode-card:hover {
-    border-color: #475569;
-    background: #131e36;
+    border-color: rgba(217, 138, 71, 0.65);
+    background: #1f192a;
 }
 
 .do-lk-mode-card.selected {
-    border-color: #38bdf8;
-    background: rgba(2, 132, 199, 0.18);
-    box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+    border-color: #d98a47;
+    background: rgba(217, 138, 71, 0.16);
+    box-shadow: 0 0 0 1px rgba(217, 138, 71, 0.45);
 }
 
 .do-lk-mode-card .card-title {
     font-weight: bold;
     font-size: 13px;
-    color: #f8fafc;
+    color: #efe6d8;
     display: flex;
     align-items: center;
     gap: 6px;
 }
 
 .do-lk-mode-card.selected .card-title {
-    color: #38bdf8;
+    color: #f0ab67;
 }
 
 .do-lk-mode-card .card-sub {
     font-size: 11.5px;
-    color: #94a3b8;
+    color: #a69b90;
     line-height: 1.35;
 }
 
@@ -122,8 +123,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #050811;
-    border: 1px solid #1e293b;
+    background: #0e0b13;
+    border: 1px solid rgba(217, 138, 71, 0.28);
     padding: 8px 12px;
     border-radius: 7px;
     margin-bottom: 16px;
