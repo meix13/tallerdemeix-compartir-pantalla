@@ -307,7 +307,94 @@ function checkExistingRemoteScreenShares(room) {
    3. INICIAR Y DETENER LA COMPARTICIÓN DE PANTALLA (MASTER)
    ========================================================================== */
 
+function isFoundryDesktopClient() {
+    return /Electron/i.test(navigator.userAgent || "");
+}
+
+function isScreenCaptureUnsupportedError(err) {
+    const name = err?.name || "";
+    const msg = String(err?.message || err || "");
+    return name === "NotSupportedError" || /not supported|getDisplayMedia/i.test(msg);
+}
+
+function openDesktopClientWarningModal() {
+    document.getElementById("do-lk-desktop-warn-backdrop")?.remove();
+
+    const serverUrl = window.location?.origin || "http://localhost:30000";
+    const backdrop = document.createElement("div");
+    backdrop.id = "do-lk-desktop-warn-backdrop";
+    backdrop.innerHTML = `
+        <div class="do-lk-desktop-warn-modal" role="alertdialog" aria-modal="true">
+            <div class="do-lk-desktop-warn-head">
+                <div class="do-lk-desktop-warn-icon">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h2>${t("TDM_SCREEN.DesktopWarnTitle")}</h2>
+            </div>
+            <p class="do-lk-desktop-warn-lead">${t("TDM_SCREEN.DesktopWarnLead")}</p>
+            <div class="do-lk-desktop-warn-box">
+                <h3><i class="fa-solid fa-globe"></i> ${t("TDM_SCREEN.DesktopWarnHowTitle")}</h3>
+                <ol>
+                    <li>${t("TDM_SCREEN.DesktopWarnStep1")}</li>
+                    <li>
+                        ${t("TDM_SCREEN.DesktopWarnStep2")}
+                        <div class="do-lk-desktop-warn-url-row">
+                            <code id="do-lk-desktop-warn-url"></code>
+                            <button type="button" class="do-lk-desktop-warn-copy" id="do-lk-desktop-warn-copy">
+                                <i class="fa-solid fa-copy"></i> ${t("TDM_SCREEN.DesktopWarnCopyUrl")}
+                            </button>
+                        </div>
+                    </li>
+                    <li>${t("TDM_SCREEN.DesktopWarnStep3")}</li>
+                </ol>
+            </div>
+            <div class="do-lk-desktop-warn-actions">
+                <button type="button" class="do-lk-desktop-warn-ok" id="do-lk-desktop-warn-ok">
+                    ${t("TDM_SCREEN.DesktopWarnClose")}
+                </button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(backdrop);
+
+    const urlCode = backdrop.querySelector("#do-lk-desktop-warn-url");
+    if (urlCode) urlCode.textContent = serverUrl;
+
+    const close = () => {
+        backdrop.remove();
+        window.removeEventListener("keydown", onKey);
+    };
+    const onKey = (ev) => {
+        if (ev.key === "Escape") close();
+    };
+    window.addEventListener("keydown", onKey);
+
+    backdrop.addEventListener("click", (ev) => {
+        if (ev.target === backdrop) close();
+    });
+    backdrop.querySelector("#do-lk-desktop-warn-ok")?.addEventListener("click", close);
+
+    const copyBtn = backdrop.querySelector("#do-lk-desktop-warn-copy");
+    copyBtn?.addEventListener("click", async () => {
+        try {
+            await navigator.clipboard?.writeText(serverUrl);
+            copyBtn.innerHTML = `<i class="fa-solid fa-check"></i> ${t("TDM_SCREEN.DesktopWarnCopied")}`;
+            setTimeout(() => {
+                copyBtn.innerHTML = `<i class="fa-solid fa-copy"></i> ${t("TDM_SCREEN.DesktopWarnCopyUrl")}`;
+            }, 2200);
+        } catch {
+            // fallback: seleccionar texto
+        }
+    });
+}
+
 async function startScreenShare(chosenMode = "floating", includeAudio = false) {
+    if (isFoundryDesktopClient() || !navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== "function") {
+        openDesktopClientWarningModal();
+        return;
+    }
+
     const room = getLiveKitRoom();
     if (!room || room.state !== "connected") {
         ui.notifications?.warn(t("TDM_SCREEN.NotifyNotConnected"));
@@ -376,6 +463,10 @@ async function startScreenShare(chosenMode = "floating", includeAudio = false) {
             console.log(`${MODULE_ID} | Selección de pantalla cancelada por el usuario.`);
             return;
         }
+        if (isFoundryDesktopClient() || isScreenCaptureUnsupportedError(err)) {
+            openDesktopClientWarningModal();
+            return;
+        }
         console.error(`${MODULE_ID} | Error al iniciar compartición de pantalla:`, err);
         ui.notifications?.error(t("TDM_SCREEN.NotifyShareError", { msg: err?.message || err }));
     }
@@ -409,6 +500,11 @@ async function stopScreenShare() {
    ========================================================================== */
 
 function openStartScreenShareModal() {
+    if (isFoundryDesktopClient() || !navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== "function") {
+        openDesktopClientWarningModal();
+        return;
+    }
+
     const existing = document.getElementById("do-lk-start-modal-backdrop");
     if (existing) existing.remove();
 
@@ -1010,34 +1106,44 @@ Hooks.on("renderCameraViews", (_cameraViews, html) => {
     injectCameraShareButton(html);
 });
 
-// También añadir botón de respaldo en la barra de herramientas de escena por si las cámaras están ocultas
+// También añadir botón de respaldo en la pestaña propia "El Taller de Meix"
 Hooks.on("getSceneControlButtons", (controls) => {
     if (!game.user?.isGM) return;
-    const tokenControls =
-        controls.tokens ||
-        (Array.isArray(controls) ? controls.find(c => c.name === "token" || c.name === "tokens") : null);
-    if (!tokenControls || !tokenControls.tools) return;
-
+    const isV13Plus = Number(game.release?.generation || 12) >= 13;
+    const handler = () => {
+        if (state.isSharingLocal) {
+            stopScreenShare();
+        } else {
+            openStartScreenShareModal();
+        }
+    };
     const tool = {
         name: "livekit-screenshare-tool",
         title: t("TDM_SCREEN.ToolTitle"),
         icon: "fa-solid fa-desktop",
+        order: 3,
+        visible: true,
         button: true,
-        onClick: () => {
-            if (state.isSharingLocal) {
-                stopScreenShare();
-            } else {
-                openStartScreenShareModal();
-            }
-        }
+        ...(isV13Plus ? { onChange: handler } : { onClick: handler })
     };
 
-    if (Array.isArray(tokenControls.tools)) {
-        if (!tokenControls.tools.find(t => t.name === "livekit-screenshare-tool")) {
-            tokenControls.tools.push(tool);
+    if (Array.isArray(controls)) {
+        let group = controls.find(c => c.name === "tallerdemeix");
+        if (!group) {
+            group = { name: "tallerdemeix", title: "El Taller de Meix", icon: "fa-solid fa-hammer", layer: "tokens", visible: true, tools: [] };
+            controls.push(group);
         }
-    } else {
-        tokenControls.tools["livekit-screenshare-tool"] = tool;
+        if (!group.tools.some(item => item.name === tool.name)) group.tools.push(tool);
+    } else if (controls && typeof controls === "object") {
+        if (!controls.tallerdemeix) {
+            controls.tallerdemeix = { name: "tallerdemeix", title: "El Taller de Meix", icon: "fa-solid fa-hammer", order: 99, visible: true, onChange: () => {}, tools: {} };
+        }
+        const tools = controls.tallerdemeix.tools;
+        if (Array.isArray(tools)) {
+            if (!tools.some(item => item.name === tool.name)) tools.push(tool);
+        } else {
+            tools[tool.name] = tool;
+        }
     }
 });
 

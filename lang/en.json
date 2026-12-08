@@ -51,5 +51,14 @@
   "TDM_SCREEN.ResizeTitle": "Drag to resize window",
   "TDM_SCREEN.CamBtnStop": "Stop sharing screen (LiveKit)",
   "TDM_SCREEN.CamBtnStart": "Share screen with players (LiveKit)",
-  "TDM_SCREEN.ToolTitle": "Share Screen (LiveKit)"
+  "TDM_SCREEN.ToolTitle": "Share Screen (LiveKit)",
+  "TDM_SCREEN.DesktopWarnTitle": "Not available in the Foundry desktop client",
+  "TDM_SCREEN.DesktopWarnLead": "The native Foundry VTT desktop app (Electron) blocks screen capture and screen sharing. This feature only works from a web browser.",
+  "TDM_SCREEN.DesktopWarnHowTitle": "How to use it when hosting locally",
+  "TDM_SCREEN.DesktopWarnStep1": "<strong>Keep the local Foundry VTT desktop app open</strong> (it runs as your local game server).",
+  "TDM_SCREEN.DesktopWarnStep2": "Open a web browser (<strong>Chrome, Edge, or Brave</strong>) and join as <strong>Gamemaster</strong> at this address:",
+  "TDM_SCREEN.DesktopWarnStep3": "Run your session from the browser: HD screen sharing will work with no restrictions.",
+  "TDM_SCREEN.DesktopWarnCopyUrl": "Copy address",
+  "TDM_SCREEN.DesktopWarnCopied": "Copied!",
+  "TDM_SCREEN.DesktopWarnClose": "Got it"
 }

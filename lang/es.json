@@ -51,5 +51,14 @@
   "TDM_SCREEN.ResizeTitle": "Arrastra para redimensionar la ventana",
   "TDM_SCREEN.CamBtnStop": "Dejar de compartir pantalla (LiveKit)",
   "TDM_SCREEN.CamBtnStart": "Compartir pantalla con jugadores (LiveKit)",
-  "TDM_SCREEN.ToolTitle": "Compartir Pantalla (LiveKit)"
+  "TDM_SCREEN.ToolTitle": "Compartir Pantalla (LiveKit)",
+  "TDM_SCREEN.DesktopWarnTitle": "No disponible en el cliente de escritorio de Foundry",
+  "TDM_SCREEN.DesktopWarnLead": "La aplicación local de Foundry VTT (Electron) bloquea la captura y compartición de pantalla. Esta función solo está disponible desde un navegador web.",
+  "TDM_SCREEN.DesktopWarnHowTitle": "Cómo usarlo si alojas la partida en local",
+  "TDM_SCREEN.DesktopWarnStep1": "<strong>Deja abierto</strong> el cliente local de Foundry VTT (actuará como servidor de tu partida).",
+  "TDM_SCREEN.DesktopWarnStep2": "Abre un navegador web (<strong>Chrome, Edge o Brave</strong>) y entra en esta dirección como <strong>Máster</strong>:",
+  "TDM_SCREEN.DesktopWarnStep3": "Juega y dirige la sesión desde el navegador: ahí podrás compartir pantalla en HD sin restricciones.",
+  "TDM_SCREEN.DesktopWarnCopyUrl": "Copiar dirección",
+  "TDM_SCREEN.DesktopWarnCopied": "¡Copiada!",
+  "TDM_SCREEN.DesktopWarnClose": "Entendido"
 }
