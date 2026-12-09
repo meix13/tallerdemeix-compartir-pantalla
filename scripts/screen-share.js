@@ -10,6 +10,22 @@
 
 const MODULE_ID = "tallerdemeix-compartir-pantalla";
 const SOCKET_NAME = `module.${MODULE_ID}`;
+const ALLOWED_MODES = new Set(["floating", "scene"]);
+
+function escapeHtml(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function isAuthorizedGMSender(senderId) {
+    if (typeof senderId !== "string" || !senderId) return false;
+    const sender = game.users?.get(senderId);
+    return Boolean(sender?.isGM);
+}
 
 let _langOverrideDict = null;
 
@@ -198,7 +214,7 @@ function attachRoomListeners(room) {
             resetZoomAndPan();
             renderScreenShareViewer();
             attachTracksToDOM();
-            ui.notifications?.info(t("TDM_SCREEN.NotifySharingStarted", { name: state.sharerName }));
+            ui.notifications?.info(t("TDM_SCREEN.NotifySharingStarted", { name: escapeHtml(state.sharerName) }));
         } else if (publication?.source === "screen_share_audio") {
             state.audioTrack = track;
             renderScreenShareViewer();
@@ -390,6 +406,8 @@ function openDesktopClientWarningModal() {
 }
 
 async function startScreenShare(chosenMode = "floating", includeAudio = false) {
+    if (!game.user?.isGM) return;
+    if (!ALLOWED_MODES.has(chosenMode)) chosenMode = "floating";
     if (isFoundryDesktopClient() || !navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== "function") {
         openDesktopClientWarningModal();
         return;
@@ -452,6 +470,7 @@ async function startScreenShare(chosenMode = "floating", includeAudio = false) {
                 game.socket.emit(SOCKET_NAME, {
                     action: "screenShareStarted",
                     mode: chosenMode,
+                    senderId: game.user.id,
                     sharerName: game.user?.name || "Master"
                 });
             }
@@ -468,11 +487,12 @@ async function startScreenShare(chosenMode = "floating", includeAudio = false) {
             return;
         }
         console.error(`${MODULE_ID} | Error al iniciar compartición de pantalla:`, err);
-        ui.notifications?.error(t("TDM_SCREEN.NotifyShareError", { msg: err?.message || err }));
+        ui.notifications?.error(t("TDM_SCREEN.NotifyShareError", { msg: escapeHtml(err?.message || err) }));
     }
 }
 
 async function stopScreenShare() {
+    if (!game.user?.isGM && !state.isSharingLocal) return;
     const room = getLiveKitRoom();
     try {
         if (room?.localParticipant) {
@@ -488,9 +508,10 @@ async function stopScreenShare() {
     updateCameraButtonState();
     closeScreenShareViewer();
 
-    if (game.socket) {
+    if (game.socket && game.user?.isGM) {
         game.socket.emit(SOCKET_NAME, {
-            action: "screenShareStopped"
+            action: "screenShareStopped",
+            senderId: game.user.id
         });
     }
 }
@@ -500,6 +521,7 @@ async function stopScreenShare() {
    ========================================================================== */
 
 function openStartScreenShareModal() {
+    if (!game.user?.isGM) return;
     if (isFoundryDesktopClient() || !navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== "function") {
         openDesktopClientWarningModal();
         return;
@@ -686,7 +708,12 @@ function renderScreenShareViewer() {
             </div>
         `;
 
-        bindViewerEvents(viewer);
+        const titleEl = viewer.querySelector(".do-lk-viewer-title");
+    if (titleEl) {
+        titleEl.textContent = t("TDM_SCREEN.ViewerHeader", { name: String(state.sharerName || "Master").toUpperCase() });
+    }
+
+    bindViewerEvents(viewer);
         return;
     }
 
@@ -727,7 +754,7 @@ function renderScreenShareViewer() {
                 <span class="do-lk-live-dot" title="${t("TDM_SCREEN.ViewerLiveTitle")}"></span>
                 <span class="do-lk-badge">
                     <i class="fa-solid fa-desktop"></i>
-                    ${t("TDM_SCREEN.ViewerHeader", { name: state.sharerName.toUpperCase() })}
+                    <span class="do-lk-viewer-title"></span>
                 </span>
             </div>
 
@@ -781,6 +808,11 @@ function renderScreenShareViewer() {
 
         <div class="do-lk-resize-handle" id="do-lk-resize-grip" title="${t("TDM_SCREEN.ResizeTitle")}"></div>
     `;
+
+    const titleEl = viewer.querySelector(".do-lk-viewer-title");
+    if (titleEl) {
+        titleEl.textContent = t("TDM_SCREEN.ViewerHeader", { name: String(state.sharerName || "Master").toUpperCase() });
+    }
 
     bindViewerEvents(viewer);
     attachTracksToDOM();
@@ -1155,16 +1187,20 @@ Hooks.once("ready", () => {
 
     if (game.socket) {
         game.socket.on(SOCKET_NAME, (payload) => {
-            if (!payload) return;
-            if (payload.action === "setViewerMode" && payload.mode) {
+            if (!payload || typeof payload !== "object") return;
+            // Solo aceptar eventos de control emitidos por un GM real de este mundo
+            if (!isAuthorizedGMSender(payload.senderId)) return;
+
+            if (payload.action === "setViewerMode" && ALLOWED_MODES.has(payload.mode)) {
                 state.viewerMode = payload.mode;
                 if (document.getElementById("do-lk-screenshare-viewer") && !state.isSharingLocal) {
                     state.isMinimized = false;
                     renderScreenShareViewer();
                 }
-            } else if (payload.action === "screenShareStarted" && payload.mode) {
+            } else if (payload.action === "screenShareStarted" && ALLOWED_MODES.has(payload.mode)) {
                 state.viewerMode = payload.mode;
-                if (payload.sharerName) state.sharerName = payload.sharerName;
+                const sender = game.users?.get(payload.senderId);
+                state.sharerName = sender?.name || "Master";
             } else if (payload.action === "screenShareStopped" && !state.isSharingLocal) {
                 closeScreenShareViewer();
             }

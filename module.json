@@ -2,7 +2,7 @@
   "id": "tallerdemeix-compartir-pantalla",
   "title": "El Taller de Meix - Screen Share",
   "description": "Share your screen, window, or browser tab in HD (1080p) over LiveKit without turning off your webcam or microphone, with Floating Window and Foundry Canvas view modes plus pan & zoom. Requires 'tallerdemeix-livekit' connected to a LiveKit server.",
-  "version": "1.1.3",
+  "version": "1.1.4",
   "compatibility": {
     "minimum": "12",
     "verified": "14.369",
@@ -48,5 +48,5 @@
   "license": "https://github.com/meix13/tallerdemeix-compartir-pantalla/blob/main/LICENSE",
   "bugs": "https://github.com/meix13/tallerdemeix-compartir-pantalla/issues",
   "manifest": "https://github.com/meix13/tallerdemeix-compartir-pantalla/releases/latest/download/module.json",
-  "download": "https://github.com/meix13/tallerdemeix-compartir-pantalla/releases/download/v1.1.3/module.zip"
+  "download": "https://github.com/meix13/tallerdemeix-compartir-pantalla/releases/download/v1.1.4/module.zip"
 }
