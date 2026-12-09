@@ -1,0 +1,92 @@
+name: Release Foundry VTT Module
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare module.json and module.zip
+        run: |
+          TAG_NAME="${GITHUB_REF_NAME}"
+          if [[ "$TAG_NAME" != v* ]]; then
+            VERSION=$(node -p "require('./module.json').version")
+            TAG_NAME="v${VERSION}"
+          else
+            VERSION="${TAG_NAME#v}"
+          fi
+
+          node -e "
+            const fs = require('fs');
+            const m = JSON.parse(fs.readFileSync('module.json', 'utf8'));
+            m.version = '${VERSION}';
+            m.manifest = 'https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/module.json';
+            m.download = 'https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG_NAME}/module.zip';
+            fs.writeFileSync('module.json', JSON.stringify(m, null, 2) + '\n');
+          "
+
+          mkdir -p dist/tallerdemeix-compartir-pantalla
+          cp -r assets lang scripts styles module.json LICENSE README.md dist/tallerdemeix-compartir-pantalla/
+          (cd dist && zip -r ../module.zip tallerdemeix-compartir-pantalla)
+          echo "TAG_NAME=${TAG_NAME}" >> "$GITHUB_ENV"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG_NAME }}
+          name: "El Taller de Meix - Screen Share ${{ env.TAG_NAME }}"
+          generate_release_notes: true
+          files: |
+            module.json
+            module.zip
+
+      - name: Publish release to Foundry VTT Package API
+        env:
+          FOUNDRY_RELEASE_TOKEN: ${{ secrets.FOUNDRY_RELEASE_TOKEN }}
+        run: |
+          if [ -z "$FOUNDRY_RELEASE_TOKEN" ]; then
+            echo "FOUNDRY_RELEASE_TOKEN secret is not set; skipping Foundry VTT API publish."
+            exit 0
+          fi
+
+          node -e '
+            const fs = require("fs");
+            const m = JSON.parse(fs.readFileSync("module.json", "utf8"));
+            const tag = process.env.TAG_NAME;
+            const repo = process.env.GITHUB_REPOSITORY;
+            const payload = {
+              id: m.id,
+              "dry-run": false,
+              release: {
+                version: m.version,
+                manifest: `https://github.com/${repo}/releases/download/${tag}/module.json`,
+                notes: `https://github.com/${repo}/releases/tag/${tag}`,
+                compatibility: m.compatibility
+              }
+            };
+            fetch("https://foundryvtt.com/_api/packages/release_version/", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": process.env.FOUNDRY_RELEASE_TOKEN
+              },
+              body: JSON.stringify(payload)
+            }).then(async (res) => {
+              const text = await res.text();
+              console.log("Foundry API status:", res.status, text);
+              if (!res.ok) process.exit(1);
+            }).catch((err) => {
+              console.error(err);
+              process.exit(1);
+            });
+          '

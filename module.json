@@ -1,8 +1,8 @@
 {
   "id": "tallerdemeix-compartir-pantalla",
-  "title": "El Taller de Meix - Compartir Pantalla",
-  "description": "Permite al Máster compartir su pantalla, ventana o pestaña en alta definición (1080p) a través de LiveKit sin perder su webcam, mostrándola a los jugadores como Ventana Flotante Grande o como Escena sobre el lienzo de Foundry VTT (con zoom y desplazamiento).",
-  "version": "1.1.2",
+  "title": "El Taller de Meix - Screen Share",
+  "description": "Share your screen, window, or browser tab in HD (1080p) over LiveKit without turning off your webcam or microphone, with Floating Window and Foundry Canvas view modes plus pan & zoom. Requires 'tallerdemeix-livekit' connected to a LiveKit server.",
+  "version": "1.1.3",
   "compatibility": {
     "minimum": "12",
     "verified": "14.369",
@@ -18,7 +18,9 @@
     "requires": [
       {
         "id": "tallerdemeix-livekit",
-        "type": "module"
+        "type": "module",
+        "manifest": "https://github.com/meix13/tallerdemeix-livekit/releases/latest/download/module.json",
+        "reason": "Requires El Taller de Meix - LiveKit A/V installed and connected to a LiveKit server (your own server / LiveKit Cloud or El Taller de Meix's managed server)."
       }
     ]
   },
@@ -41,7 +43,10 @@
     }
   ],
   "socket": true,
-  "url": "https://tallerdemeix.com",
-  "manifest": "https://tallerdemeix.com/modules/tallerdemeix-compartir-pantalla/TOKEN/module.json",
-  "download": "https://tallerdemeix.com/modules/tallerdemeix-compartir-pantalla/TOKEN/download.zip"
+  "url": "https://github.com/meix13/tallerdemeix-compartir-pantalla",
+  "readme": "https://github.com/meix13/tallerdemeix-compartir-pantalla/blob/main/README.md",
+  "license": "https://github.com/meix13/tallerdemeix-compartir-pantalla/blob/main/LICENSE",
+  "bugs": "https://github.com/meix13/tallerdemeix-compartir-pantalla/issues",
+  "manifest": "https://github.com/meix13/tallerdemeix-compartir-pantalla/releases/latest/download/module.json",
+  "download": "https://github.com/meix13/tallerdemeix-compartir-pantalla/releases/download/v1.1.3/module.zip"
 }
